@@ -1,0 +1,6 @@
+Django>=5.2,<6
+gunicorn
+python-dotenv
+requests
+standardwebhooks
+whitenoise

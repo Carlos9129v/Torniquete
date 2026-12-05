@@ -1,0 +1,32 @@
+services:
+  portero:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:8011:8000"]
+    environment:
+      SQLITE_PATH: /data/db.sqlite3
+    volumes: ["portero_data:/data"]
+    restart: unless-stopped
+  odoo:
+    image: odoo:18
+    command: ["odoo", "--proxy-mode"]
+    depends_on: [db]
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${ODOO_DB_PASSWORD}
+    volumes: ["odoo_data:/var/lib/odoo"]
+    restart: unless-stopped
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${ODOO_DB_PASSWORD}
+    volumes: ["db_data:/var/lib/postgresql/data"]
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  portero_data:
+  odoo_data:
+  db_data:

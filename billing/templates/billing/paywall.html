@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicio suspendido</title>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#f4f4f5;color:#18181b;display:grid;place-items:center;min-height:100vh;margin:0}
+    main{background:#fff;border-radius:16px;padding:32px;max-width:360px;text-align:center;box-shadow:0 8px 30px #0001}
+    img{width:100%;max-width:260px}
+    .price{font-size:2rem;font-weight:700;margin:8px 0}
+    small{color:#71717a}
+  </style>
+</head>
+<body>
+<main>
+  <h1>{{ service.name }} está en pausa</h1>
+  {% if charge %}
+    <p>Paga para reactivarlo por {{ service.period_days }} días.</p>
+    <div class="price">${{ charge.amount }} MXN</div>
+    <img src="data:image/png;base64,{{ charge.qr_image }}" alt="QR de cobro CoDi">
+    <p>Escanéalo con la app de tu banco. Esta página se actualiza sola.</p>
+    <small>Tu información no se borra.</small>
+  {% else %}
+    <p>No pudimos generar el cobro. Recarga la página en un momento.</p>
+  {% endif %}
+</main>
+<script>
+  setInterval(async () => {
+    try {
+      const r = await fetch("/_portero/status", {cache: "no-store"});
+      if ((await r.json()).active) location.reload();
+    } catch (e) {}
+  }, 3000);
+  setTimeout(() => location.reload(), 14 * 60 * 1000);
+</script>
+</body>
+</html>
